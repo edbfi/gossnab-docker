@@ -8,7 +8,7 @@
 
 Docker packaging for [Gossnab](https://github.com/edbfi/gossnab), which serves CLIProxyAPI's model catalogs with newly released models added.
 
-**No image has been published yet.** This repository is being set up.
+**Only the `nightly` image exists so far.** The `release` channel starts with the first Gossnab release.
 
 The `release` branch builds the latest Gossnab release tag. The `nightly` branch builds the latest commit on `main`; do not treat a nightly image as a stable release.
 
