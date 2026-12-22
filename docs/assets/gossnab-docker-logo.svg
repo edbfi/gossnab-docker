@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">gossnab-docker logo</title>
+  <desc id="desc">A catalog list whose last line is a newly added entry marked with a plus, with a shipping container badge in the lower right.</desc>
+  <rect x="12" y="12" width="232" height="232" rx="48" fill="#2a1a1c" stroke="#9b7478" stroke-width="2"/>
+  <g fill="#f3f6fa">
+    <circle cx="56" cy="60" r="10"/><rect x="80" y="51" width="124" height="18" rx="9"/>
+    <circle cx="56" cy="100" r="10"/><rect x="80" y="91" width="96" height="18" rx="9"/>
+    <circle cx="56" cy="140" r="10"/><rect x="80" y="131" width="112" height="18" rx="9"/>
+  </g>
+  <path d="M56 170v24m-12-12h24" fill="none" stroke="#e8505b" stroke-width="7" stroke-linecap="round"/>
+  <rect x="80" y="173" width="64" height="18" rx="9" fill="#e8505b"/>
+  <rect x="164" y="184" width="64" height="40" rx="4" fill="#e8505b"/>
+  <path d="M180 192v24m16-24v24m16-24v24" stroke="#2a1a1c" stroke-width="5" stroke-linecap="round"/>
+</svg>
