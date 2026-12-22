@@ -38,7 +38,7 @@ The catalogs have no authentication, so never publish the port to an untrusted n
 
 ## Building
 
-Images are built and published by the Hotio workflows in `edbfi/base-image`. `call-build.yml` runs on every push except to a branch named `workflows`, smoke-tests `/status` on linux/amd64 and linux/arm64, then publishes `ghcr.io/edbfi/gossnab-docker:<branch>`, `<branch>-<commit>` and `<branch>-<version>` (from `release` also `latest`). `call-update.yml` runs hourly and commits a new app version or base image to `meta.json`, which triggers a build.
+Images are built and published by the Hotio workflows in `edbfi/base-image`. `call-build.yml` runs on every push except to a branch named `workflows`, smoke-tests `/status` on linux/amd64 and linux/arm64, then publishes `ghcr.io/edbfi/gossnab-docker:<branch>`, `<branch>-<commit>` and `<branch>-<version>` (from `release` also `latest`, `release-vX`, `release-vX.Y` and `release-vX.Y.Z`). `call-update.yml` runs hourly and commits a new app version or base image to `meta.json`, which triggers a build.
 
 To build locally, run `./build.sh update`, then `./build.sh amd64` or `./build.sh arm64` (needs `docker` and `jq`).
 
