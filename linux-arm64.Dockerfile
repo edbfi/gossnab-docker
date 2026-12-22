@@ -11,7 +11,9 @@ RUN mkdir /build && \
       | tar xzf - -C "/build" --strip-components=1
 WORKDIR /build
 ENV UV_PYTHON_INSTALL_DIR=/opt/python
-RUN uv sync --managed-python --no-dev --frozen --compile-bytecode --no-editable
+# `uv sync` compiles only the virtual environment, not the standard library.
+RUN uv python install --managed-python --compile-bytecode && \
+    uv sync --managed-python --no-dev --frozen --compile-bytecode --no-editable
 
 
 FROM ${UPSTREAM_IMAGE}:${UPSTREAM_TAG_SHA}
