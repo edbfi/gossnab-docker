@@ -1,0 +1,11 @@
+#!/command/with-contenv bash
+# Modified from Hotio's original by edbfi, 2026-12.
+# shellcheck shell=bash
+
+umask "${UMASK}"
+
+export HOME="${APP_DIR}" GOSSNAB_PORT="${PORT}"
+
+cd "${APP_DIR}" || exit 1
+# Not .venv/bin/gossnab: its shebang points at the builder's /build/.venv.
+exec s6-setuidgid hotio "${APP_DIR}/.venv/bin/python" -I -m gossnab serve
