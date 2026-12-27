@@ -6,8 +6,8 @@
   "test_url": "http://localhost:8318/status",
   "upstream_image": "ghcr.io/edbfi/base-image",
   "upstream_tag": "alpinevpn",
-  "upstream_tag_sha": "alpinevpn-ebc601c",
+  "upstream_tag_sha": "alpinevpn-050a728",
   "upstream_tag_sha__command": "json=$(cat meta.json) && upstream_image=$(jq -re '.upstream_image' <<< \"${json}\") && upstream_image_base=$(basename \"${upstream_image}\") && upstream_tag=$(jq -re '.upstream_tag' <<< \"${json}\") && tags_json=$(curl -fsSL ${GITHUB_TOKEN:+--header \"Authorization: Bearer ${GITHUB_TOKEN}\"} \"https://web.edb.fi/containers/${upstream_image_base}-tags.json\") && commit_sha=$(jq -r --arg tag \"${upstream_tag}\" '.[$tag].commit_sha' <<< \"${tags_json}\") && upstream_tag_sha=${upstream_tag}-${commit_sha:0:7} && echo \"${upstream_tag_sha}\"",
-  "version": "50325b4587e7c2df727119e412450b8830e4b7d0859f88dfcee32aaf105f2158",
+  "version": "8de86d2fd65d79913f466a87b016f337b1fcbef9682c2620ba5af0cf2cbc3e79",
   "version__command": "curl -fsSL ${GITHUB_TOKEN:+--header \"Authorization: Bearer ${GITHUB_TOKEN}\"} \"https://api.github.com/repos/edbfi/gossnab/commits/main\" | jq -re '.sha'"
 }
