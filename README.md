@@ -34,7 +34,7 @@ models:
 
 Open <http://127.0.0.1:8318/status> to see what was added.
 
-If CLIProxyAPI runs in Docker too, put both containers on the same user-defined network, use `gossnab` instead of `127.0.0.1` in both addresses and leave out `-p`.
+If CLIProxyAPI runs in Docker too, put both containers on the same user-defined network (`--network`) and use `gossnab` instead of `127.0.0.1` in both catalog addresses.
 
 **The catalogs have no authentication.** Never make the port reachable from an untrusted network.
 
@@ -43,7 +43,8 @@ Gossnab needs no further setup. Its [environment variables](https://github.com/e
 - **Port:** set `PORT`, not `GOSSNAB_PORT`.
 - **Address and data:** leave `GOSSNAB_HOST` and `GOSSNAB_DATA_DIR` as the image sets them. Data is in `/config/data`.
 - **Files:** give paths inside the container, such as `/config/gossnab.toml`.
-- **[Management key](https://github.com/edbfi/gossnab/blob/main/docs/setup.md#management-key)** (optional): save it as `config/cpa_key` and set both `GOSSNAB_CPA_KEY_FILE=/config/cpa_key` and `GOSSNAB_CPA_URL`. Allow remote management in CLIProxyAPI. If that runs on the host, add `--add-host=host.docker.internal:host-gateway` and use `http://host.docker.internal:8317`. The key gives full control of CLIProxyAPI, so let only the `PUID` user read it.
+- **[Management key](https://github.com/edbfi/gossnab/blob/main/docs/setup.md#management-key)** (optional, for new Codex models): save it as `config/cpa_key`, run `chmod 600 config/cpa_key` and set `GOSSNAB_CPA_KEY_FILE=/config/cpa_key`. It gives full control of CLIProxyAPI, so let only the `PUID` user read it.
+- **CLIProxyAPI's address,** required with the key: set `GOSSNAB_CPA_URL` to `http://<container name>:8317`. If it runs on the host, add `--add-host=host.docker.internal:host-gateway` and use `http://host.docker.internal:8317`. Allow remote management in CLIProxyAPI.
 
 Compose and image tags: **[full documentation](https://web.edb.fi/containers/gossnab/)**.
 
