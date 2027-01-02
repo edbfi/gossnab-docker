@@ -1,48 +1,52 @@
 <p align="center">
-  <img src="docs/assets/gossnab-docker-logo.svg" alt="gossnab-docker logo" width="160" height="160">
+  <img src="docs/assets/gossnab-docker-logo.svg" alt="Gossnab logo" width="160" height="160">
+</p>
+<h1 align="center">gossnab-docker</h1>
+<p align="center"><strong>Gossnab in a container, for CLIProxyAPI</strong></p>
+<p align="center">
+  <a href="https://github.com/edbfi/gossnab-docker/actions/workflows/call-build.yml?query=branch%3Arelease"><img src="https://img.shields.io/github/actions/workflow/status/edbfi/gossnab-docker/call-build.yml?branch=release&amp;event=push&amp;label=CI&amp;style=flat" alt="CI"></a>
+  <a href="https://github.com/moby/moby" title="Moby source, the open-source foundation of Docker Engine"><img src="https://img.shields.io/badge/Docker-2496ED?style=flat&amp;logo=docker&amp;logoColor=white" alt="Docker"></a>
+  <a href="https://github.com/edbfi/gossnab" title="Gossnab source"><img src="https://img.shields.io/badge/Gossnab-96323A?style=flat" alt="Gossnab"></a>
+  <br>
+  <a href="https://github.com/edbfi/gossnab-docker/blob/release/LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat" alt="Image license: GPL-3.0"></a>
 </p>
 
-<h1 align="center">gossnab-docker</h1>
+[Gossnab](https://github.com/edbfi/gossnab#readme) serves CLIProxyAPI's model catalogs with newly released models added. This is its Docker image, for amd64 and arm64.
 
-<p align="center"><strong>Multi-architecture Docker packaging for Gossnab</strong></p>
+## Quick start
 
-Docker packaging for [Gossnab](https://github.com/edbfi/gossnab), which serves CLIProxyAPI's model catalogs with newly released models added.
-
-The `release` branch builds the latest Gossnab release tag. The `nightly` branch builds the latest commit on `main`; do not treat a nightly image as a stable release.
-
-## Usage
-
-- `PUID`, `PGID`, `UMASK` and `TZ` work as on every Hotio image; the app runs as `PUID:PGID`.
-- `GOSSNAB_*` variables are described in the [app README](https://github.com/edbfi/gossnab#readme). The image sets `GOSSNAB_HOST` and `GOSSNAB_DATA_DIR`; change the port with `PORT`.
-- State lives in `/config/data` (mode 0700).
-- `GOSSNAB_CPA_KEY_FILE` points to an optional CPA management key, mounted read-only and readable by `PUID`. That key gives full control of CPA.
-
-```yaml
-services:
-  gossnab:
-    image: ghcr.io/edbfi/gossnab-docker:release
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Etc/UTC
-    volumes:
-      - /path/to/config:/config
-    ports:
-      - "127.0.0.1:8318:8318"   # only if CPA runs on the host
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8318/health"]
-    stop_grace_period: 20s
+```bash
+mkdir -p config
+docker run -d --name gossnab --restart unless-stopped \
+  -p 127.0.0.1:8318:8318 \
+  -e PUID="$(id -u)" -e PGID="$(id -g)" -e TZ=Etc/UTC \
+  -v "$PWD/config:/config" \
+  ghcr.io/edbfi/gossnab-docker:release
 ```
 
-The catalogs have no authentication, so never publish the port to an untrusted network. When CPA shares a Docker network with this container, no port is needed: use `http://gossnab:8318/models.json` and `http://gossnab:8318/codex_client_models.json`.
+Then add this to CLIProxyAPI's configuration and restart it:
 
-## Building
+```yaml
+models:
+  catalog: http://127.0.0.1:8318/models.json
+  codex-catalog: http://127.0.0.1:8318/codex_client_models.json
+```
 
-Images are built and published by the Hotio workflows in `edbfi/base-image`. `call-build.yml` runs on every push except to a branch named `workflows`, smoke-tests `/status` on linux/amd64 and linux/arm64, then publishes `ghcr.io/edbfi/gossnab-docker:<branch>`, `<branch>-<commit>` and `<branch>-<version>` (from `release` also `latest`, `release-vX`, `release-vX.Y` and `release-vX.Y.Z`). `call-update.yml` runs hourly and commits a new app version or base image to `meta.json`, which triggers a build.
+Open <http://127.0.0.1:8318/status> to see what was added.
 
-To build locally, run `./build.sh update`, then `./build.sh amd64` or `./build.sh arm64` (needs `docker` and `jq`).
+If CLIProxyAPI runs in Docker too, put both containers on the same user-defined network, use `gossnab` instead of `127.0.0.1` in both addresses and leave out `-p`.
+
+**The catalogs have no authentication.** Never make the port reachable from an untrusted network.
+
+Gossnab needs no further setup. Its [environment variables](https://github.com/edbfi/gossnab/blob/main/docs/setup.md#environment-variables) work here too, except:
+
+- **Port:** set `PORT`, not `GOSSNAB_PORT`.
+- **Address and data:** leave `GOSSNAB_HOST` and `GOSSNAB_DATA_DIR` as the image sets them. Data is in `/config/data`.
+- **Files:** give paths inside the container, such as `/config/gossnab.toml`.
+- **[Management key](https://github.com/edbfi/gossnab/blob/main/docs/setup.md#management-key)** (optional): save it as `config/cpa_key` and set both `GOSSNAB_CPA_KEY_FILE=/config/cpa_key` and `GOSSNAB_CPA_URL`. Allow remote management in CLIProxyAPI. If that runs on the host, add `--add-host=host.docker.internal:host-gateway` and use `http://host.docker.internal:8317`. The key gives full control of CLIProxyAPI, so let only the `PUID` user read it.
+
+Compose and image tags: **[full documentation](https://web.edb.fi/containers/gossnab/)**.
 
 ## License
 
-- Docker packaging: [GPL-3.0 license](LICENSE).
-- Application: [AGPL-3.0-or-later source repository](https://github.com/edbfi/gossnab).
+[GPL-3.0](LICENSE) for this image. Gossnab is [AGPL-3.0-or-later](https://github.com/edbfi/gossnab/blob/main/LICENSE), and the other bundled software keeps its own licenses.
